@@ -1,61 +1,40 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 import ProjectCard from "./ProjectCard";
 import { projects } from "@/data/projects";
 
-gsap.registerPlugin(ScrollTrigger);
-
 export default function ProjectsSection() {
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    // Optional: Using gsap.context is better for cleanup in React 18+
-    const ctx = gsap.context(() => {
-      cardsRef.current.forEach((card) => {
-        if (card) {
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 50 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 80%",
-                toggleActions: "play none none none",
-              },
-            }
-          );
-        }
-      });
-    });
-
-    return () => ctx.revert(); // Cleanup animation on unmount
-  }, []);
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+      },
+    },
+  };
 
   return (
-    <section id="projects" className="p-8">
-      <h2 className="text-4xl text-center font-bold mb-12 text-neon-cyan">
+    <section id="projects" className="p-8 py-24 relative bg-[#050505] text-white overflow-hidden">
+      {/* Ambient background glow */}
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl bg-neon-purple/5 blur-[150px] pointer-events-none" />
+
+      <h2 className="text-4xl md:text-5xl text-center font-bold mb-16 text-transparent bg-clip-text bg-gradient-to-r from-white to-neon-cyan relative z-10">
         My Work
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {projects.map((project, index) => (
-          <div
-            key={project.id}
-            // FIXED: Used curly braces {} to return void
-            ref={(el) => {
-              cardsRef.current[index] = el;
-            }}
-          >
-            <ProjectCard project={project} />
-          </div>
+      
+      <motion.div 
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto relative z-10"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.1 }}
+      >
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }

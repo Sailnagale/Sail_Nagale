@@ -3,6 +3,7 @@
 import { projects } from "@/data/projects";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   FaGithub,
   FaExternalLinkAlt,
@@ -91,11 +92,12 @@ export default function ProjectDetailsPage() {
       </div>
 
       {/* 3. Main Image / Showcase */}
-      <div className="w-full h-64 md:h-96 lg:h-[500px] bg-gray-900 rounded-xl overflow-hidden border border-gray-800 mb-12 relative group">
-        <img
+      <div className="w-full max-w-3xl mx-auto h-48 md:h-64 lg:h-[300px] bg-gray-900 rounded-xl overflow-hidden border border-gray-800 mb-12 relative group shadow-lg">
+        <Image
           src={project.image}
           alt={project.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          fill
+          className="object-cover group-hover:scale-105 transition-transform duration-700"
         />
       </div>
 

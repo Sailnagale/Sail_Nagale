@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, ChangeEvent } from "react";
+import { motion } from "framer-motion";
+import { FaWhatsapp, FaEnvelope, FaPaperPlane } from "react-icons/fa";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -8,138 +10,131 @@ export default function ContactForm() {
     email: "",
     message: "",
   });
-  const [method, setMethod] = useState("whatsapp"); // 'whatsapp' or 'email'
+  const [method, setMethod] = useState<"whatsapp" | "email">("email");
 
-  // Add your WhatsApp number here (with country code, no + or spaces)
-  const WHATSAPP_NUMBER = "7558347738"; // Replace with your number
-  // Add your email here
-  const YOUR_EMAIL = "sail.nagale24@vit.edu"; // Replace with your email
+  const WHATSAPP_NUMBER = "7558347738";
+  const YOUR_EMAIL = "sail.nagale24@vit.edu";
 
-  // FIXED: Added strict typing for the event 'e'
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = () => {
-    // Validate required fields
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       alert("Please fill in all fields");
       return;
     }
 
     if (method === "whatsapp") {
-      // Format message for WhatsApp
-      const message = `*New Message Received via Portfolio Website*\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
+      const message = `*New Message Received via Portfolio*\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
       const encodedMessage = encodeURIComponent(message);
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
-
-      // Open WhatsApp in new tab
+      const whatsappUrl = `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodedMessage}`;
       window.open(whatsappUrl, "_blank");
     } else {
-      // Format email
-      const subject = encodeURIComponent(
-        `Contact Form: Message from ${formData.name}`
-      );
-      const body = encodeURIComponent(
-        `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      );
+      const subject = encodeURIComponent(`Contact Form: Message from ${formData.name}`);
+      const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`);
       const mailtoUrl = `mailto:${YOUR_EMAIL}?subject=${subject}&body=${body}`;
-
-      // Open email client
       window.location.href = mailtoUrl;
     }
 
-    // Reset form
     setFormData({ name: "", email: "", message: "" });
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto space-y-6 p-6">
-      {/* Method selector */}
-      <div className="flex gap-4 justify-center">
-        <button
-          type="button"
-          onClick={() => setMethod("whatsapp")}
-          className={`px-4 py-2 rounded-md transition-colors ${
-            method === "whatsapp"
-              ? "bg-green-600 text-white"
-              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-          }`}
-        >
-          💬 WhatsApp
-        </button>
-        <button
-          type="button"
-          onClick={() => setMethod("email")}
-          className={`px-4 py-2 rounded-md transition-colors ${
-            method === "email"
-              ? "bg-blue-600 text-white"
-              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-          }`}
-        >
-          ✉️ Email
-        </button>
-      </div>
-
+    <form onSubmit={handleSubmit} className="w-full h-full flex flex-col justify-between">
       <div>
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-gray-400"
-        >
-          Name
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          className="mt-1 block w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-md shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-white"
-        />
+        <h2 className="text-3xl font-bold mb-8 text-white">Send a Message</h2>
+
+        {/* Unified Toggle Switch */}
+        <div className="flex bg-[#0a0a0f]/50 p-1 rounded-xl mb-8 relative border border-[#1f293d]">
+          <div
+            className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-gray-800 rounded-lg transition-transform duration-300 ease-in-out border border-gray-600 shadow-md"
+            style={{ transform: method === "whatsapp" ? "translateX(0)" : "translateX(calc(100% + 8px))" }}
+          />
+          <button
+            type="button"
+            onClick={() => setMethod("whatsapp")}
+            className={`w-1/2 py-2.5 text-sm font-bold tracking-wide rounded-lg z-10 flex items-center justify-center gap-2 transition-colors ${
+              method === "whatsapp" ? "text-green-400" : "text-gray-400 hover:text-white"
+            }`}
+          >
+            <FaWhatsapp size={18} /> WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={() => setMethod("email")}
+            className={`w-1/2 py-2.5 text-sm font-bold tracking-wide rounded-lg z-10 flex items-center justify-center gap-2 transition-colors ${
+              method === "email" ? "text-neon-cyan" : "text-gray-400 hover:text-white"
+            }`}
+          >
+            <FaEnvelope size={16} /> Email
+          </button>
+        </div>
+
+        {/* Form Fields */}
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="name" className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+              Name
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              placeholder="John Doe"
+              className="w-full px-4 py-3 bg-[#0a0a0f]/60 border border-[#1f293d] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(6,182,212,0.3)] transition-all duration-300"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="email" className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="john@example.com"
+              className="w-full px-4 py-3 bg-[#0a0a0f]/60 border border-[#1f293d] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(6,182,212,0.3)] transition-all duration-300"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="message" className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+              Message
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={4}
+              value={formData.message}
+              onChange={handleChange}
+              placeholder="Tell me about your project or opportunity..."
+              className="w-full px-4 py-3 bg-[#0a0a0f]/60 border border-[#1f293d] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(6,182,212,0.3)] transition-all duration-300 resize-none"
+            />
+          </div>
+        </div>
       </div>
 
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-gray-400"
-        >
-          Email
-        </label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          className="mt-1 block w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-md shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-white"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="message"
-          className="block text-sm font-medium text-gray-400"
-        >
-          Message
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          rows={4}
-          value={formData.message}
-          onChange={handleChange}
-          className="mt-1 block w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-md shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-white"
-        />
-      </div>
-
-      <button
-        onClick={handleSubmit}
-        className="w-full px-6 py-3 text-base font-medium rounded-md text-white bg-cyan-600 hover:bg-cyan-700 transition-colors"
+      {/* Submit Button */}
+      <motion.button
+        whileHover={{ y: -2, scale: 1.01 }}
+        whileTap={{ scale: 0.98 }}
+        type="submit"
+        className={`w-full mt-8 px-6 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300 shadow-lg ${
+          method === "whatsapp" 
+            ? "bg-gradient-to-r from-green-600 to-green-500 hover:shadow-green-500/25 text-white" 
+            : "bg-gradient-to-r from-neon-cyan to-blue-600 hover:shadow-neon-cyan/25 text-[#050505]"
+        }`}
       >
-        Send via {method === "whatsapp" ? "WhatsApp" : "Email"}
-      </button>
-    </div>
+        <span>{method === "whatsapp" ? "Open in WhatsApp" : "Send via Email"}</span>
+        <FaPaperPlane className={method === "whatsapp" ? "text-white" : "text-[#050505]"} />
+      </motion.button>
+    </form>
   );
 }

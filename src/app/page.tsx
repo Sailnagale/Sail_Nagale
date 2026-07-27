@@ -5,10 +5,10 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import HeroSection from "./components/hero/HeroSection";
 import ProjectsSection from "./components/projects/ProjectsSection";
-// import AboutSection from "./components/about/AboutSection";
-// import ContactSection from "./components/contact/ContactSection";
 import SkillsSection from "./components/skills/SkillsSection";
 import AboutSection from "./components/about/AboutSection";
+// import ContactSection from "./components/contact/ContactSection";
+
 export default function Home() {
   const pathname = usePathname();
   const [forceRender, setForceRender] = useState(true);
@@ -27,13 +27,12 @@ export default function Home() {
   }, [pathname]);
 
   return (
-    <>
+    <div className="bg-[#050505] min-h-screen">
       {forceRender && <HeroSection />}
-
       <SkillsSection />
+      <ProjectsSection />
       <AboutSection />
-      {/* <AboutSection />
-      <ContactSection /> */}
-    </>
+      {/* <ContactSection /> */}
+    </div>
   );
 }

@@ -8,7 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const categories = ["Internship", "Hackathon", "Personal Project"];
+const categories = Array.from(new Set(projects.map((p) => p.category)));
 
 export default function ProjectsComponent() {
   // FIXED: Explicitly typed the ref array so TypeScript knows it contains HTML elements
